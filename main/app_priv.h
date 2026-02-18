@@ -32,7 +32,7 @@
 #define MATTER_TEMPERATURE_FACTOR 1000000
 
 /** Default attribute values used during initialization */
-#define DEFAULT_POWER true
+#define DEFAULT_POWER false
 #define DEFAULT_BRIGHTNESS 64
 #define DEFAULT_HUE 128
 #define DEFAULT_SATURATION 254

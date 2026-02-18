@@ -22,6 +22,17 @@ using namespace esp_matter;
 static const char *TAG = "app_driver";
 extern uint16_t light_endpoint_id;
 
+attribute_t *attributePtr = NULL;
+
+static void flash_led(esp_matter_attr_val_t *val)
+{
+    esp_rom_gpio_pad_select_gpio(LED);
+    gpio_set_direction(LED, GPIO_MODE_OUTPUT);
+    gpio_set_level(LED, 1);
+    vTaskDelay(100 / portTICK_PERIOD_MS);
+    gpio_set_level(LED, 0);
+}
+
 /* Do any conversions/remapping for the actual value here */
 static esp_err_t app_driver_light_set_on_off(esp_matter_attr_val_t *val)
 {
@@ -47,6 +58,8 @@ esp_err_t app_driver_attribute_update(app_driver_handle_t driver_handle, uint16_
                 err = app_driver_light_set_on_off(val);
             }
         }
+    }else {
+        ESP_LOGW(TAG, "Received attribute update for unsupported endpoint_id: %u, should be: %u", endpoint_id, light_endpoint_id);
     }
 
     return err;
@@ -66,15 +79,16 @@ esp_err_t app_driver_light_set_defaults(uint16_t endpoint_id)
     node_t *node = node::get();
     endpoint_t *endpoint = endpoint::get(node, endpoint_id);
     cluster_t *cluster = NULL;
-    attribute_t *attribute = NULL;
+
     esp_matter_attr_val_t val = esp_matter_invalid(NULL);
 
 
     /* Setting power */
     cluster = cluster::get(endpoint, OnOff::Id);
-    attribute = attribute::get(cluster, OnOff::Attributes::OnOff::Id);
-    attribute::get_val(attribute, &val);
-    err |= app_driver_light_set_on_off(&val);
+    attributePtr = attribute::get(cluster, OnOff::Attributes::OnOff::Id);
+    attribute::get_val(attributePtr, &val);
+    // do not reset value on startup for pc switch
+    //err |= app_driver_light_set_on_off(&val);
 
     return err;
 }
