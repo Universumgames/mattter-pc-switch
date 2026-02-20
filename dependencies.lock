@@ -187,6 +187,6 @@ direct_dependencies:
 - espressif/button
 - espressif/esp_matter
 - espressif/led_strip
-manifest_hash: adefd56febebe53c9ba0f79a60e3ef5d12e9177f116ba2baf019dd91f5c0983e
+manifest_hash: 7193bb04275816f9d697cad1e280c3db491b359d04f049e6ae92987c81809811
 target: esp32h2
 version: 2.0.0
