@@ -1,14 +1,14 @@
 #include "PC_Controller.hpp"
 
-#include "esp32_port.h"
-
 #include <esp_log.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include <device.h>
-#include <esp_matter.h>
-#include <led_driver.h>
+#include <esp_rom_gpio.h>
+#include <driver/gpio.h>
+
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 
 PC_Controller::PC_Controller(gpio_num_t switchPin, gpio_num_t activePin) {
     this->switchPin = switchPin;

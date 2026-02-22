@@ -1,5 +1,5 @@
 #pragma once
-#include <driver/gpio.h>
+#include <soc/gpio_num.h>
 
 class PC_Controller {
 public:

@@ -13,7 +13,6 @@
 #include "PC_Controller.hpp"
 #include "MatterManager.hpp"
 #include "components/Matter_Relay.hpp"
-#include "matter_components/Matter_Light.hpp"
 
 static const char *TAG_Main = "app_main";
 
