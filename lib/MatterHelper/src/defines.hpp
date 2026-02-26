@@ -3,9 +3,6 @@
 #include <esp_err.h>
 #include <esp_matter.h>
 
-/*start of includes for onoff pin for light*/
-#include <driver/gpio.h>
-
 #if CHIP_DEVICE_CONFIG_ENABLE_THREAD
 #include "esp_openthread_types.h"
 #endif

@@ -1,5 +1,4 @@
 #pragma once
-#include "esp_matter_endpoint.h"
 #include "defines.hpp"
 
 class MatterManager;

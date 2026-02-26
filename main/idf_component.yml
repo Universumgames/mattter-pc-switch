@@ -7,3 +7,7 @@ dependencies:
       - if: "idf_version >=5.0"
       - if: "target in [esp32c2]"
   espressif/button: "^4"
+  MatterHelper:
+    path: ../lib/MatterHelper
+  PC_Controller:
+    path: ../lib/PC_Controller

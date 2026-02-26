@@ -15,6 +15,8 @@ public:
     void postSetup() override;
     bool eventHandler(app_driver_handle_t driver_handle, uint32_t cluster_id, uint32_t attribute_id,
         esp_matter_attr_val_t* val) override;
+
+    void setStatus(bool on);
 protected:
-    virtual void setPin(bool on);
+    virtual void setPin(bool on, esp_matter_attr_val_t* val = nullptr);
 };

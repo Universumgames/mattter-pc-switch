@@ -12,7 +12,6 @@
 
 #include "PC_Controller.hpp"
 #include "MatterManager.hpp"
-#include "components/Matter_Relay.hpp"
 
 static const char *TAG_Main = "app_main";
 
@@ -33,11 +32,6 @@ static const uint16_t s_decryption_key_len = decryption_key_end - decryption_key
 
 /*start of includes for onoff pin for light*/
 #include <driver/gpio.h>
-#define LED        ((gpio_num_t) 2)
-#define DEFAULT_POWER false
-
-PC_Controller* controller = nullptr;
-
 
 extern "C" void app_main()
 {
@@ -55,15 +49,11 @@ extern "C" void app_main()
     auto matterManager = MatterManager::getInstance();
 
     matterManager->init();
-    //controller = new PC_Controller(LED, GPIO_NUM_NC);
 
-    auto lightComponent = new Matter_Relay(LED, DEFAULT_POWER);
-    /*lightComponent->addCallback([](uint32_t attribute_id, esp_matter_attr_val_t *val) {
-        controller->turnOn();
-        ESP_LOGI(TAG_Main, "Light attribute updated, attribute_id: %d \tvalue: %d", attribute_id, val->val.b);
-    });*/
+    auto pc_switch = new PC_Controller(static_cast<gpio_num_t>(CONFIG_RELAY_PIN), static_cast<gpio_num_t>(CONFIG_PC_STATUS_PIN));
+    //auto pc_switch = new Matter_Relay_Trigger(static_cast<gpio_num_t>(CONFIG_RELAY_PIN), true);
 
-    matterManager->registerComponent(lightComponent);
+    matterManager->registerComponent(pc_switch);
 
     matterManager->initComponents();
 

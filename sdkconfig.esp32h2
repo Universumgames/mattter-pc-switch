@@ -612,6 +612,13 @@ CONFIG_PARTITION_TABLE_MD5=y
 # end of Partition Table
 
 #
+# PC Matter Switch Configuration
+#
+CONFIG_RELAY_PIN=2
+CONFIG_PC_STATUS_PIN=22
+# end of PC Matter Switch Configuration
+
+#
 # Compiler options
 #
 CONFIG_COMPILER_OPTIMIZATION_DEBUG=y

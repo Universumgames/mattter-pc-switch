@@ -1,0 +1,17 @@
+menu "PC Matter Switch Configuration"
+
+    config RELAY_PIN
+        int "GPIO pin number for the relay control"
+        default 5
+        range 0 34
+        help
+            "Specify the GPIO pin number that controls the relay. This pin will be used to switch the relay on and off."
+
+    config PC_STATUS_PIN
+        int "GPIO pin number for the PC status input"
+        default 4
+        range 0 34
+        help
+            "Specify the GPIO pin number that reads the PC status. This pin will be used to determine if the PC is on or off."
+
+endmenu
