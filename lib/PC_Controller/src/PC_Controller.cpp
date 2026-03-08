@@ -10,6 +10,8 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 
+#include "CppTime.hpp"
+
 const char* TAG_PC_Controller = "PC_Controller";
 
 static bool interruptInitialized = false;
@@ -53,7 +55,18 @@ PC_Controller::PC_Controller(gpio_num_t switchPin, gpio_num_t activePin) : Matte
 
     // force update of matter state to match pin state at startup
     this->lastOnState = !isOn();
+    this->lastStateChangeTime = CppTime::getUptime();
     updateMatterOnState();
+}
+
+static void vDisplayDateTime(void) {
+    chip::System::Clock::Microseconds64 cTMs;
+    chip::System::SystemClock().GetClock_RealTime(cTMs);
+    time_t unixEpoch = std::chrono::duration_cast<chip::System::Clock::Seconds32>(cTMs).count();
+    char buf[50];
+    tm calendarTime{};
+    localtime_r(&unixEpoch, &calendarTime);
+    printf("The date and time is %s", asctime_r(&calendarTime, buf));
 }
 
 void PC_Controller::setPin(bool on, esp_matter_attr_val_t* val) {
@@ -63,11 +76,23 @@ void PC_Controller::setPin(bool on, esp_matter_attr_val_t* val) {
     else {
         //turnOff();
     }
+    ESP_LOGI("Time", "Current time: %s", CppTime::getCurrentTimeData().toString().c_str());
+    ESP_LOGI("Time", "Uptime: %lli seconds", CppTime::getUptime());
+    vDisplayDateTime();
 }
 
 void PC_Controller::turnOn() {
     if (isOn()) return;
-    Matter_Relay_Trigger::setPin(activePin);
+    time_t currentTime = CppTime::getUptime();
+    time_t timeSinceLastChange = currentTime - lastStateChangeTime;
+    if (timeSinceLastChange < CONFIG_PC_SWITCH_DURATION_TIMEOUT / 1000 && lastStateChangeTime != 0) {
+        ESP_LOGW(TAG_PC_Controller,
+                 "Attempted to turn on PC, but last state change was only %lli seconds ago. Ignoring to prevent rapid toggling.",
+                 timeSinceLastChange);
+        return;
+    }
+    Matter_Relay_Trigger::setPin(activePin, nullptr, CONFIG_PC_SWITCH_DURATION_ON);
+    lastStateChangeTime = currentTime;
 }
 
 void PC_Controller::turnOff() {
@@ -84,6 +109,7 @@ void PC_Controller::updateMatterOnState() {
     if (currentState != lastOnState) {
         setStatus(isOn());
         lastOnState = currentState;
+        lastStateChangeTime = CppTime::getUptime();
         ESP_LOGI(TAG_PC_Controller, "PC state changed, new state: %d", currentState);
     }
 }

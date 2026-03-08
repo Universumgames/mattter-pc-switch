@@ -40,6 +40,8 @@ public:
         return node;
     }
 
+    uint64_t getCurrentTime() const;
+
 protected:
     friend class MatterComponent;
 
@@ -47,6 +49,8 @@ private:
     esp_matter::node_t* node = nullptr;
 
     std::vector<MatterComponent*> components;
+
+    esp_matter::cluster_t* time_sync_cluster = nullptr;
 
 
 public:

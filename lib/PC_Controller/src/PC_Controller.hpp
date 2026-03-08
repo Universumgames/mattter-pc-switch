@@ -19,4 +19,5 @@ public:
 private:
     gpio_num_t activePin;
     bool lastOnState = false;
+    time_t lastStateChangeTime = 0;
 };

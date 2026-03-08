@@ -10,6 +10,7 @@
 #include <app/server/CommissioningWindowManager.h>
 #include <app/server/Server.h>
 #include "matter_cbs.hpp"
+#include "app/clusters/time-synchronization-server/DefaultTimeSyncDelegate.h"
 
 const char* TAG_MatterManager = "MatterManager";
 
@@ -40,8 +41,10 @@ esp_err_t MatterManager::app_driver_attribute_update(app_driver_handle_t driver_
             if (handled) {
                 ESP_LOGI(TAG_MatterManager, "Attribute update handled by component with endpoint id: %d", endpoint_id);
                 break;
-            } else {
-                ESP_LOGW(TAG_MatterManager, "Attribute update not handled by component with endpoint id: %d", endpoint_id);
+            }
+            else {
+                ESP_LOGW(TAG_MatterManager, "Attribute update not handled by component with endpoint id: %d",
+                         endpoint_id);
             }
         }
     }
@@ -74,7 +77,6 @@ void MatterManager::init() {
     };
     set_openthread_platform_config(&config);
 #endif
-
 }
 
 void MatterManager::initComponents() {
@@ -84,6 +86,27 @@ void MatterManager::initComponents() {
         component->initComponent();
     }
     ESP_LOGI(TAG_MatterManager, "Initialised %d components", components.size());
+
+
+    endpoint_t* root_node_ep = endpoint::get_first(node);
+    if (root_node_ep == nullptr) {
+        ESP_LOGE(TAG_MatterManager, "Failed to find root node endpoint");
+        return;
+    }
+
+    cluster::time_synchronization::config_t time_sync_cfg;
+    static chip::app::Clusters::TimeSynchronization::DefaultTimeSyncDelegate time_sync_delegate;
+    time_sync_cfg.delegate = &time_sync_delegate;
+
+    time_sync_cluster = cluster::time_synchronization::create(root_node_ep, &time_sync_cfg,
+                                                              CLUSTER_FLAG_CLIENT | CLUSTER_FLAG_SERVER);
+    if (time_sync_cluster == nullptr) {
+        ESP_LOGE(TAG_MatterManager, "Failed to create time_sync_cluster");
+    }
+    // Add time synchronization features
+    cluster::time_synchronization::feature::time_sync_client::add(time_sync_cluster);
+    cluster::time_synchronization::feature::time_zone::add(time_sync_cluster, {});
+    cluster::time_synchronization::feature::ntp_client::add(time_sync_cluster, {});
 }
 
 void MatterManager::startMatter() {
@@ -93,7 +116,8 @@ void MatterManager::startMatter() {
     err = esp_matter::start(app_event_cb);
     if (err != ESP_OK) {
         ESP_LOGE(TAG_MatterManager, "Matter start failed: %d", err);
-    }else {
+    }
+    else {
         ESP_LOGI(TAG_MatterManager, "Matter started successfully");
     }
 
@@ -112,4 +136,19 @@ void MatterManager::startMatter() {
 void MatterManager::registerComponent(MatterComponent* component) {
     component->matter_manager = this;
     components.push_back(component);
+}
+
+
+uint64_t MatterManager::getCurrentTime() const {
+    attribute_t* utc_time = attribute::get(time_sync_cluster, TimeSynchronization::Attributes::UTCTime::Id);
+    if (utc_time == nullptr) {
+        ESP_LOGI(TAG_MatterManager, "utc_time attribute is null");
+    }
+    else {
+        esp_matter_attr_val_t val = esp_matter_invalid(nullptr);
+        attribute::get_val(utc_time, &val);
+        ESP_LOGI(TAG_MatterManager, "TIME IS: %lli", val.val.u64);
+        return val.val.u64;
+    }
+    return 0;
 }
