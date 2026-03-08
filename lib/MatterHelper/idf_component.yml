@@ -1,0 +1,10 @@
+description: "Helper component for Matter projects"
+dependencies:
+  espressif/esp_matter:
+    version: "^1.3.0"
+  espressif/cmake_utilities:
+    version: 0.*
+    rules: # will add "optional_component" only when all if clauses are True
+      - if: "idf_version >=5.0"
+      - if: "target in [esp32c2]"
+  espressif/button: "^4"

@@ -1,0 +1,29 @@
+menu "PC Matter Switch Configuration"
+
+    config RELAY_PIN
+        int "GPIO pin number for the relay control"
+        default 5
+        range 0 34
+        help
+            "Specify the GPIO pin number that controls the relay. This pin will be used to switch the relay on and off."
+
+    config PC_STATUS_PIN
+        int "GPIO pin number for the PC status input"
+        default 4
+        range 0 34
+        help
+            "Specify the GPIO pin number that reads the PC status. This pin will be used to determine if the PC is on or off."
+
+    config PC_SWITCH_DURATION_ON
+        int "Duration (in milliseconds) to hold the relay on when switching on the PC"
+        default 100
+        help
+            "Specify the duration in milliseconds that the relay should be held on when switching on the PC. This ensures that the PC receives a proper power signal."
+
+    config PC_SWITCH_DURATION_TIMEOUT
+        int "Duration (in milliseconds) to disable the relay after switching on the PC"
+        default 5000
+        help
+            "Specify the duration in milliseconds after which the relay will be disabled following a switch-on action. This prevents the relay from being held on indefinitely or turned on and off in rapid succession."
+
+endmenu

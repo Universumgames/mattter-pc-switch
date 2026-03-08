@@ -1,0 +1,6 @@
+description: "Helper component for Matter projects"
+dependencies:
+  espressif/esp_matter:
+    version: "^1.3.0"
+  MatterHelper:
+    path: ../MatterHelper
