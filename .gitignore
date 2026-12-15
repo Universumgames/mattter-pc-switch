@@ -4,3 +4,6 @@
 .vscode/launch.json
 .vscode/ipch
 /managed_components/
+rough_schematics_drawing.*
+PC_status_circuit.raw
+PC_status_circuit.log
